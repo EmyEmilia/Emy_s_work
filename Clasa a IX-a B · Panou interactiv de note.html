@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clasa a IX-a B · Panou interactiv de note</title>
+<style>
+:root{--bg:#f6f7f9;--sf:#fff;--tx:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#0d9488;--rd:#dc2626;--am:#d97706;--gn:#16a34a;--ly:#cbd5e1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--sf:#1e293b;--tx:#e8edf5;--mu:#94a3b8;--ln:#334155;--ly:#475569;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f172a;--sf:#1e293b;--tx:#e8edf5;--mu:#94a3b8;--ln:#334155;--ly:#475569;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 18px 48px}
+h1{font:700 clamp(26px,5vw,40px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mu);margin:0 0 22px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+select,input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--sf)}
+.seg button{font:inherit;color:var(--mu);background:none;border:0;padding:8px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:3px solid var(--tx);border-bottom:1px solid var(--ln);margin-bottom:22px}
+.stats div{padding:14px 14px 12px;border-left:1px solid var(--ln)}.stats div:first-child{border-left:0;padding-left:0}
+.stats b{display:block;font:700 30px/1.1 Georgia,serif}.stats span{color:var(--mu);font-size:13px}
+.up{color:var(--gn)}.dn{color:var(--rd)}
+.charts{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:26px}
+@media(max-width:720px){.charts{grid-template-columns:1fr}}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px}.box h2{font-size:14px;margin:0 0 8px;color:var(--mu);font-weight:600}
+.cv{position:relative;height:250px}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--ln)}th{font-size:13px;color:var(--mu);font-weight:600;position:sticky;top:0;background:var(--sf)}
+tr:last-child td{border-bottom:0}
+.g{display:inline-block;min-width:28px;text-align:center;padding:2px 7px;border-radius:6px;font-weight:700;margin-right:6px}
+.g.bad{background:#fee2e2;color:#991b1b}.g.mid{background:#fef3c7;color:#92400e}.g.ok{background:#dcfce7;color:#166534}
+.d{font-size:12px;color:var(--mu)}
+.b{font-weight:700;padding:2px 9px;border-radius:99px;font-size:12px;color:#fff}.b.A{background:var(--rd)}.b.B{background:var(--am)}.b.C{background:var(--gn)}
+.note{color:var(--mu);font-size:13px;margin-top:16px}
+</style></head><body><main>
+<h1>Clasa a IX-a B: cine are nevoie de sprijin?</h1>
+<p class="sub">Panou interactiv despre notele a 27 de elevi la Română, Matematică și Informatică, anul trecut față de anul curent. Datele sunt sintetice, nu conțin elevi reali.</p>
+<div class="bar">
+<select id="sj" aria-label="Materie"><option value="-1">Toate materiile</option><option value="0">Română</option><option value="1">Matematică</option><option value="2">Informatică</option></select>
+<div class="seg" id="gp" role="group" aria-label="Grup"><button data-g="all" aria-pressed="true">Toți</button><button data-g="A" aria-pressed="false">A: sub 5</button><button data-g="B" aria-pressed="false">B: risc</button><button data-g="C" aria-pressed="false">C: normal</button></div>
+<input id="q" type="search" placeholder="Caută elev…" aria-label="Caută elev">
+</div>
+<div class="stats" id="st"></div>
+<div class="charts"><div class="box"><h2>Media pe materii: anul trecut vs. anul curent</h2><div class="cv"><canvas id="c1"></canvas></div></div>
+<div class="box"><h2>Elevi pe grupe (toată clasa)</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
+<div class="tw"><table><thead><tr><th>Elev</th><th>Română</th><th>Matematică</th><th>Informatică</th><th>Grup</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note">Grup A: cel puțin o notă sub 5. Grup B: cea mai mică notă între 5 și 6,99. Grup C: restul. Mărimea pilulei arată nota curentă, iar săgeata arată schimbarea față de media anului trecut. Elevii sunt sortați începând cu cea mai slabă notă.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const RAW=[["Andrei Pop",6.5,6,4.5,3,5.5,3],["Maria Ionescu",6.5,6,5.5,7,6.5,8],["Alexandru Muntean",8,8,7.5,8,7.5,9],["Elena Popescu",9.5,10,8.5,10,8,10],["Mihai Rus",3.5,4,4.5,4,5,3],["Ioana Câmpean",4.5,5,4,3,4.5,5],["Gabriel Moldovan",8.5,8,8.5,10,9,10],["Teodora Suciu",8.5,9,8,10,6.5,9],["David Crișan",5,5,5.5,4,5.5,5],["Sofia Bota",7,7,7.5,10,7.5,9],["Radu Tămaș",4.5,4,5.5,4,5,4],["Anca Farcaș",5,4,5,4,5,3],["Luca Oltean",9.5,9,6.5,9,7,9],["Daria Pașca",7.5,8,10,10,8,10],["Matei Lazăr",5,6,4,4,5,4],["Bianca Szabó",7.5,8,7.5,9,9,10],["Tudor Man",5,6,5,3,5,3],["Larisa Hodoroagă",8,8,8,9,8.5,10],["Vlad Dragoș",7,7,7,9,8,10],["Carina Nagy",5.5,6,5,4,4.5,5],["Ștefan Filip",9,9,7,10,8,9],["Răzvan Coroian",9,9,9,10,8,10],["Alina Mureșan",8,9,7.5,9,7,10],["Denis Kovács",6,6,8,9,7.5,10],["Cristina Vlad",7,7,7,8,5.5,8],["Paul Bălan",9,9,6.5,9,6.5,8],["Ilinca Sabău",5.5,4,5,3,4.5,4]];
+const SUB=["Română","Matematică","Informatică"];
+const S=RAW.map(r=>{const ty=[r[2],r[4],r[6]];const m=Math.min(...ty);return{n:r[0],ly:[r[1],r[3],r[5]],ty,g:m<5?"A":m<7?"B":"C",m}});
+let sj=-1,gp="all",q="";
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const fmt=x=>x.toFixed(2).replace(".",",");
+const css=getComputedStyle(document.documentElement);
+Chart.defaults.color=css.getPropertyValue("--mu").trim()||"#64748b";Chart.defaults.font.family="system-ui,sans-serif";
+const c1=new Chart(document.getElementById("c1"),{type:"bar",data:{labels:SUB,datasets:[{label:"Anul trecut",data:[],backgroundColor:"#94a3b8",borderRadius:4},{label:"Anul curent",data:[],backgroundColor:"#0d9488",borderRadius:4}]},options:{maintainAspectRatio:false,scales:{y:{min:0,max:10}},plugins:{legend:{position:"bottom"}}}});
+const c2=new Chart(document.getElementById("c2"),{type:"doughnut",data:{labels:["A: sub 5","B: risc","C: normal"],datasets:[{data:[0,0,0],backgroundColor:["#dc2626","#d97706","#16a34a"],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"bottom"}}}});
+c2.data.datasets[0].data=["A","B","C"].map(k=>S.filter(s=>s.g===k).length);c2.update();
+function cls(v){return v<5?"bad":v<7?"mid":"ok"}
+function render(){
+ const F=S.filter(s=>(gp==="all"||s.g===gp)&&s.n.toLowerCase().includes(q)).sort((a,b)=>a.m-b.m);
+ const idx=sj<0?[0,1,2]:[sj];
+ const ly=avg(F.flatMap(s=>idx.map(i=>s.ly[i]))),ty=avg(F.flatMap(s=>idx.map(i=>s.ty[i]))),dl=ty-ly;
+ const fail=F.filter(s=>idx.some(i=>s.ty[i]<5)).length;
+ document.getElementById("st").innerHTML=
+  `<div><b>${F.length}</b><span>elevi afișați</span></div>`+
+  `<div><b>${F.length?fmt(ty):"–"}</b><span>media curentă</span></div>`+
+  `<div><b class="${dl>=0?"up":"dn"}">${F.length?(dl>=0?"+":"")+fmt(dl):"–"}</b><span>față de anul trecut</span></div>`+
+  `<div><b class="${fail?"dn":"up"}">${fail}</b><span>cu notă sub 5</span></div>`;
+ c1.data.datasets[0].data=SUB.map((_,i)=>+avg(F.map(s=>s.ly[i])).toFixed(2));
+ c1.data.datasets[1].data=SUB.map((_,i)=>+avg(F.map(s=>s.ty[i])).toFixed(2));c1.update();
+ document.getElementById("tb").innerHTML=F.length?F.map(s=>`<tr><td><b>${s.n}</b></td>`+s.ty.map((v,i)=>{const d=v-s.ly[i];return`<td style="opacity:${sj<0||sj===i?1:.35}"><span class="g ${cls(v)}">${v}</span><span class="d ${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${fmt(Math.abs(d))}</span></td>`}).join("")+`<td><span class="b ${s.g}">${s.g}</span></td></tr>`).join(""):`<tr><td colspan="5">Niciun elev nu corespunde filtrelor. Schimbați grupa sau ștergeți căutarea.</td></tr>`;
+}
+document.getElementById("sj").onchange=e=>{sj=+e.target.value;render()};
+document.getElementById("q").oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+document.querySelectorAll("#gp button").forEach(b=>b.onclick=()=>{gp=b.dataset.g;document.querySelectorAll("#gp button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+render();
+</script></body></html>
